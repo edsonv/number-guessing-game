@@ -7,23 +7,21 @@ MAX=1000
 RANDOM_NUM=$((MIN + RANDOM % (MAX - MIN + 1)))
 GUESSES_COUNT=0
 
-MAIN () {
-  echo "Enter your username:"
-  read USERNAME
-  USERNAME_RESULT=$($PSQL "SELECT COUNT(*) AS games_played, MIN(guesses) AS best_game FROM games WHERE username='$USERNAME' GROUP BY username;")
+echo "Enter your username:"
+read USERNAME
+USERNAME_RESULT=$($PSQL "SELECT COUNT(*) AS games_played, MIN(guesses) AS best_game FROM games WHERE username='$USERNAME' GROUP BY username;")
 
-  if [[ -z $USERNAME_RESULT ]]
-  then
-    echo "Welcome, $USERNAME! It looks like this is your first time here."
-  else
-    echo $USERNAME_RESULT | while IFS="|" read GAMES_PLAYED BEST_GAME
-    do
-      echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
-    done
-  fi
+if [[ -z $USERNAME_RESULT ]]
+then
+  echo "Welcome, $USERNAME! It looks like this is your first time here."
+else
+  echo $USERNAME_RESULT | while IFS="|" read GAMES_PLAYED BEST_GAME
+  do
+    echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
+  done
+fi
 
-  GUESS_LOOP
-}
+GUESS_LOOP
 
 GUESS_LOOP () {
   if [[ $1 ]]
@@ -48,10 +46,9 @@ GUESS_LOOP () {
       GUESS_LOOP "It's higher than that, guess again:"
     elif [[ $GUESS == $RANDOM_NUM ]]
     then
+      INSERT_RESULT=$($PSQL "INSERT INTO games(username,guesses) VALUES('$USERNAME',$GUESSES_COUNT)")
       echo "You guessed it in $GUESSES_COUNT tries. The secret number was $RANDOM_NUM. Nice job!"
       exit 0
     fi
   fi
 }
-
-MAIN
