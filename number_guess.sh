@@ -34,7 +34,7 @@ GUESS_LOOP () {
   fi
 
   read GUESS
-  GUESSES_COUNT += 1
+  ((GUESSES_COUNT++))
 
   if [[ ! $GUESS =~ ^[0-9]{1,4}$ ]]
   then
