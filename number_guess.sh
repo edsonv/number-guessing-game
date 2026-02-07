@@ -21,8 +21,6 @@ else
   done
 fi
 
-GUESS_LOOP
-
 GUESS_LOOP () {
   if [[ $1 ]]
   then
@@ -46,9 +44,11 @@ GUESS_LOOP () {
       GUESS_LOOP "It's higher than that, guess again:"
     elif [[ $GUESS == $RANDOM_NUM ]]
     then
-      INSERT_RESULT=$($PSQL "INSERT INTO games(username,guesses) VALUES('$USERNAME',$GUESSES_COUNT)")
       echo "You guessed it in $GUESSES_COUNT tries. The secret number was $RANDOM_NUM. Nice job!"
-      exit 0
     fi
+    INSERT_RESULT=$($PSQL "INSERT INTO games(username,guesses) VALUES('$USERNAME',$GUESSES_COUNT)")
+    exit 0
   fi
 }
+
+GUESS_LOOP
