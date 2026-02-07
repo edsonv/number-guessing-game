@@ -5,6 +5,7 @@ PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 MIN=1
 MAX=1000
 RANDOM_NUM=$((MIN + RANDOM % (MAX - MIN + 1)))
+GUESSES_COUNT=0
 
 MAIN () {
   echo "Enter your username:"
@@ -29,16 +30,27 @@ GUESS_LOOP () {
   then
     echo -e "$1"
   else
-    echo -e "\nGuess the secret number between $MIN and $MAX:"
+    echo -e "Guess the secret number between $MIN and $MAX:"
   fi
 
   read GUESS
+  GUESSES_COUNT += 1
 
   if [[ ! $GUESS =~ ^[0-9]{1,4}$ ]]
   then
-    GUESS_LOOP "\nThat is not an integer, guess again:"
+    GUESS_LOOP "That is not an integer, guess again:"
   else
-    echo $GUESS
+    if [[ $GUESS -gt $RANDOM_NUM ]]
+    then
+      GUESS_LOOP "It's lower than that, guess again:"
+    elif [[ $GUESS -lt $RANDOM_NUM ]]
+    then
+      GUESS_LOOP "It's higher than that, guess again:"
+    elif [[ $GUESS == $RANDOM_NUM ]]
+    then
+      echo "You guessed it in $GUESSES_COUNT tries. The secret number was $RANDOM_NUM. Nice job!"
+      exit 0
+    fi
   fi
 }
 
